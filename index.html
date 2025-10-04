@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Fees Site</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+  <style>
+    :root{--accent:#2b6cb0;--muted:#666}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#222}
+    header{background:linear-gradient(90deg,var(--accent),#1a202c);color:white;padding:1rem 1.25rem}
+    .container{max-width:900px;margin:1.25rem auto;padding:0 1rem}
+    nav{display:flex;gap:.5rem;align-items:center}
+    .nav-btn{background:transparent;border:0;color:inherit;padding:.5rem  .75rem;border-radius:6px;cursor:pointer;font-weight:600}
+    .nav-btn:hover{background:rgba(255,255,255,0.06)}
+    .sections>section{display:none;margin-top:1rem}
+    .sections>section.active{display:block}
+    .card{background:#a4a6a6;border-radius:8px;box-shadow:0 6px 20px rgba(90, 175, 245, 0.06);padding:1rem}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+    label{display:block;font-size:.9rem;margin-bottom:.25rem;color:var(--muted)}
+    input[type=text], input[type=number], input[type=date], input[type=month], input[type=file]{width:100%;padding:.5rem;border:1px solid #ddd;border-radius:6px}
+    .full{grid-column:1/-1}
+    .actions{display:flex;gap:.5rem;align-items:center;margin-top:.75rem}
+    button.primary{background:var(--accent);color:white;padding:.6rem .9rem;border-radius:6px;border:0;cursor:pointer}
+    button.secondary{background:#f3f4f6;border:0;padding:.5rem .75rem;border-radius:6px;cursor:pointer}
+    .preview{margin-top:1rem;border:1px dashed #ddd;padding:1rem;border-radius:6px;background:#fff}
+  .receipt{width:920px;max-width:100%;padding:28px 32px;font-family:Georgia, 'Times New Roman', Times, serif;background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="100%" height="100%" fill="%23fffdf6"/><rect x="40" y="40" width="1120" height="220" rx="16" fill="%23fff7d6"/><text x="80" y="120" font-size="36" fill="%23224" font-weight="700">Happy Learning Academy</text><text x="80" y="154" font-size="14" fill="%23666">123 Learning Lane, Knowledge City</text><rect x="60" y="280" width="1080" height="420" rx="12" fill="%23e6f0ff"/><g transform="translate(120,340)"><rect width="300" height="120" rx="12" fill="%23ffd8a8"/><text x="18" y="30" font-size="16" fill="%23666">Classroom</text></g><g transform="translate(520,360)"><rect width="520" height="100" rx="8" fill="%23ffffff" stroke="%23d1e3ff"/><text x="12" y="30" font-size="20" fill="%23224">Cartoon Classroom</text></g><g transform="translate(90,430)"><rect x="0" y="30" width="220" height="24" rx="6" fill="%23f6d365"/><rect x="0" y="70" width="220" height="12" rx="4" fill="%23fdae6b"/></g><g transform="translate(360,430)"><rect x="0" y="30" width="220" height="24" rx="6" fill="%23c3f0ff"/><rect x="0" y="70" width="220" height="12" rx="4" fill="%2399e6ff"/></g></svg>');background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#38b6f6;color:#111;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+    .r-header{display:flex;justify-content:space-between;align-items:center}
+    .r-title{font-size:1.25rem;font-weight:700}
+    .r-meta{font-size:.9rem;color:#444}
+    .r-line{height:1px;background:#eee;margin:10px 0}
+    .r-row{display:flex;justify-content:space-between;margin:6px 0}
+    .r-label{color:#555}
+    .small{font-size:0.85rem;color:#666}
+    footer{padding:1rem;text-align:center;color:#777}
+  @media (max-width:1200px){.receipt{width:720px}} 
+  @media (max-width:820px){.receipt{width:100%}}
+  .preview{overflow:auto}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <h1 style="margin:0;font-size:1.1rem;flex:1">Fees Portal</h1>
+        <button class="nav-btn" data-target="home">Home</button>
+        <button class="nav-btn" data-target="receipt">Receipt</button>
+              <div class="r-meta small">Official Receipt</div>
+
+  <main class="container">
+    <div class="sections">
+      <section id="home" class="active">
+        <div class="card">
+          <h2>Welcome</h2>
+          <p class="small">This is a minimal site to create student receipts. Use the Receipt section to create and download a PDF receipt.</p>
+        </div>
+      </section>
+
+      <section id="receipt">
+        <div class="card">
+          <h2>Receipt</h2>
+          <p class="small">Click "Create Receipt" to enter details and generate a downloadable PDF.</p>
+          <div style="margin-top:.75rem">
+            <button id="showFormBtn" class="primary">Create Receipt</button>
+          </div>
+
+          <div id="formWrap" style="margin-top:1rem;display:none">
+            <form id="receiptForm">
+              <div class="form-grid">
+                <div>
+                  <label>Student Name</label>
+                  <input type="text" name="studentName" required />
+                </div>
+                <div>
+                  <label>Register Number</label>
+                  <input type="text" name="regNo" required />
+                </div>
+                <div>
+                  <label>Class</label>
+                  <select name="studentClass">
+                    <option value="">-- Select Class --</option>
+                    <option>Grade 1</option>
+                    <option>Grade 2</option>
+                    <option>Grade 3</option>
+                    <option>Grade 4</option>
+                    <option>Grade 5</option>
+                    <option>Grade 6</option>
+                    <option>Grade 7</option>
+                    <option>Grade 8</option>
+                    <option>Grade 9</option>
+                    <option>Grade 10</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Month</label>
+                  <input type="month" name="month" />
+                </div>
+                <div>
+                  <label>Amount Paid</label>
+                  <input type="number" name="amountPaid" step="0.01" required />
+                </div>
+                <div>
+                  <label>Date</label>
+                  <input type="date" name="date" required />
+                </div>
+                <div>
+                  <label>Total Balance</label>
+                  <input type="number" name="balance" step="0.01" />
+                </div>
+                <div>
+                  <label>Official Seal (image)</label>
+                  <input type="file" name="seal" accept="image/*" />
+                </div>
+                <div class="full">
+                  <label>Official Signature (image)</label>
+                  <input type="file" name="signature" accept="image/*" />
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="primary">Generate & Download PDF</button>
+                <button type="button" id="previewBtn" class="secondary">Show Preview</button>
+                <button type="button" id="clearBtn" class="secondary">Clear</button>
+              </div>
+            </form>
+
+            <div id="preview" class="preview" style="display:none">
+              <div id="receiptPreview" class="receipt" style="background:#fff">
+                <!-- receipt content populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="fees">
+        <div class="card">
+          <h2>Fees Structure</h2>
+          <p class="small">Example fee structure (customize as needed)</p>
+          <ul>
+            <li>Tuition: $200 per month</li>
+            <li>Library: $20 per month</li>
+            <li>Transport: $50 per month</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="balance">
+        <div class="card">
+          <h2>Balance</h2>
+          <p class="small">Enter a Register Number to look up balance (demo only).</p>
+          <div style="margin-top:.5rem">
+            <input id="lookupReg" placeholder="Register Number" style="padding:.5rem;border:1px solid #ddd;border-radius:6px" />
+            <button id="lookupBtn" class="secondary">Lookup</button>
+          </div>
+          <div id="lookupResult" style="margin-top:.75rem"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <small>Simple Receipt Generator — offline-capable HTML + JS</small>
+    </div>
+  </footer>
+
+  <!-- Libraries from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        document.querySelectorAll('.sections>section').forEach(s => s.classList.remove('active'));
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    // Receipt form interactions
+    const showFormBtn = document.getElementById('showFormBtn');
+    const formWrap = document.getElementById('formWrap');
+    const receiptForm = document.getElementById('receiptForm');
+    const previewBtn = document.getElementById('previewBtn');
+    const preview = document.getElementById('preview');
+    const receiptPreview = document.getElementById('receiptPreview');
+    const clearBtn = document.getElementById('clearBtn');
+
+    showFormBtn.addEventListener('click', () => { formWrap.style.display = ''; showFormBtn.scrollIntoView({behavior:'smooth'}); });
+
+    function readImageFile(file){
+      return new Promise((resolve, reject) => {
+        if(!file) return resolve(null);
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function buildReceiptHtml(data){
+      const sealHtml = data.seal ? `<img src="${data.seal}" style="height:60px;object-fit:contain"/>` : '';
+      const signHtml = data.signature ? `<div style="text-align:right;margin-top:18px"><img src="${data.signature}" style="height:50px;object-fit:contain"/></div>` : '';
+
+      const monthLabel = data.month ? new Date(data.month + '-01').toLocaleString(undefined,{month:'long',year:'numeric'}) : '';
+
+  // optionally include Class
+  const classRow = data.studentClass ? `<div class="r-row"><div class="r-label">Class: ${escapeHtml(data.studentClass)}</div></div>` : '';
+  return `
+        <div>
+          <div class="r-header">
+            <div>
+              <div class="r-title">Fees Receipt</div>
+              <div class="r-meta small">SCIENTIA THE COMPLETE EDUCATION POINT</div>
+            </div>
+            <div style="text-align:right">${sealHtml}</div>
+          </div>
+
+          <div class="r-line"></div>
+
+          <div class="r-row"><div><span class="r-label">Student:</span> <strong>${escapeHtml(data.studentName || '')}</strong></div><div class="r-label">Reg No: ${escapeHtml(data.regNo || '')}</div></div>
+          ${classRow}
+          <div class="r-row"><div class="r-label">Month: ${escapeHtml(monthLabel)}</div><div class="r-label">Date: ${escapeHtml(data.date || '')}</div></div>
+
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;padding:8px 6px;border-radius:6px;background:#f7f7f7">
+              <div><div class="r-label">Amount Paid</div><div style="font-size:1.15rem;font-weight:700">${formatMoney(data.amountPaid)}</div></div>
+              <div style="text-align:right"><div class="r-label">Total Balance</div><div style="font-size:1.05rem">${formatMoney(data.balance)}</div></div>
+            </div>
+          </div>
+
+          ${signHtml}
+
+          <div style="margin-top:8px" class="small">This is a system-generated receipt. Official seal and signature (if provided) are shown above.</div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str){
+      return String(str||'')
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/\"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    function formatMoney(v){
+      if(v==null||v==='') return '';
+      const n = typeof v === 'number' ? v : parseFloat(v);
+      if(isNaN(n)) return v;
+      return '$' + n.toFixed(2);
+    }
+
+    receiptForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(receiptForm);
+      const data = Object.fromEntries(fd.entries());
+      data.seal = await readImageFile(fd.get('seal'));
+      data.signature = await readImageFile(fd.get('signature'));
+
+      // format date nicely
+      if (data.date) {
+        const d = new Date(data.date);
+        data.date = d.toLocaleDateString();
+      }
+
+      // render receipt preview HTML
+      receiptPreview.innerHTML = buildReceiptHtml(data);
+      preview.style.display = '';
+
+      // Capture the preview as an image using html2canvas, then add to jsPDF
+      try {
+        const canvas = await html2canvas(receiptPreview, { scale: 2, useCORS: true, backgroundColor: null });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+        const imgPropsWidth = imgWidth * ratio;
+        const imgPropsHeight = imgHeight * ratio;
+        const marginX = (pdfWidth - imgPropsWidth) / 2;
+        const marginY = 20;
+        pdf.addImage(imgData, 'PNG', marginX, marginY, imgPropsWidth, imgPropsHeight);
+        pdf.save((data.studentName || 'receipt') + '.pdf');
+      } catch (err) {
+        alert('Failed to generate PDF: ' + (err && err.message ? err.message : err));
+      }
+    });
+
+    previewBtn.addEventListener('click', async () => {
+      const fd = new FormData(receiptForm);
+      const data = Object.fromEntries(fd.entries());
+      data.seal = await readImageFile(fd.get('seal'));
+      data.signature = await readImageFile(fd.get('signature'));
+      if (data.date) { const d = new Date(data.date); data.date = d.toLocaleDateString(); }
+      receiptPreview.innerHTML = buildReceiptHtml(data);
+      preview.style.display = '';
+      receiptPreview.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      receiptForm.reset();
+      receiptPreview.innerHTML = '';
+      // leave embedded SVG background intact
+      preview.style.display = 'none';
+    });
+
+    // Demo balance lookup (static)
+    document.getElementById('lookupBtn').addEventListener('click', () => {
+      const reg = document.getElementById('lookupReg').value.trim();
+      const out = document.getElementById('lookupResult');
+      if(!reg) { out.innerHTML = '<div class="small" style="color:#a00">Enter a register number</div>'; return; }
+      // Demo: random balance
+      const bal = (Math.random()*200).toFixed(2);
+      out.innerHTML = `<div class="card" style="margin-top:.5rem;padding:.6rem"><strong>Reg ${escapeHtml(reg)}</strong><div class="small">Outstanding balance: <strong>${formatMoney(bal)}</strong></div></div>`;
+    });
+
+  </script>
+</body>
+</html>
